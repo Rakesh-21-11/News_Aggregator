@@ -2,7 +2,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
-const db = require("./config/db");
+const connectDB = require("./config/db");
+
 const newsRoutes = require("./routes/newsRoutes");
 const authRoutes = require("./routes/authRoutes");
 const bookmarkRoutes = require("./routes/bookmarkRoutes");
@@ -13,6 +14,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Connect MongoDB
+connectDB();
+
+// Routes
 app.use("/api/news", newsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);

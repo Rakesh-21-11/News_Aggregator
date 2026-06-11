@@ -26,7 +26,9 @@ function Bookmarks({ darkMode }) {
     try {
       await API.delete(`/bookmarks/${id}`);
 
-      setBookmarks(bookmarks.filter((item) => item.id !== id));
+      setBookmarks(
+        bookmarks.filter((item) => item._id !== id)
+      );
     } catch (error) {
       console.log(error);
     }
@@ -66,7 +68,7 @@ function Bookmarks({ darkMode }) {
         >
           {bookmarks.map((item) => (
             <NewsCard
-              key={item.id}
+              key={item._id}
               article={item}
               isBookmarkPage={true}
               onRemove={removeBookmark}

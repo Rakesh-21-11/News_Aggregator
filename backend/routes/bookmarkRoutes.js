@@ -1,84 +1,76 @@
 const express = require("express");
 const router = express.Router();
-const db = require("../config/db");
+
+const Bookmark = require("../models/Bookmark");
 
 // ADD BOOKMARK
-router.post("/add", (req, res) => {
-  const { user_id, title, description, url, image } = req.body;
+router.post("/add", async (req, res) => {
+  try {
+    const { user_id, title, description, url, image } = req.body;
 
-  const checkSql =
-    "SELECT * FROM bookmarks WHERE user_id = ? AND url = ?";
+    const existingBookmark = await Bookmark.findOne({
+      user_id,
+      url
+    });
 
-  db.query(checkSql, [user_id, url], (err, existing) => {
-    if (err) {
-      return res.status(500).json({
-        message: "Database error"
-      });
-    }
-
-    if (existing.length > 0) {
+    if (existingBookmark) {
       return res.status(400).json({
         message: "Already bookmarked"
       });
     }
 
-    const insertSql = `
-      INSERT INTO bookmarks (user_id, title, description, url, image)
-      VALUES (?, ?, ?, ?, ?)
-    `;
+    await Bookmark.create({
+      user_id,
+      title,
+      description,
+      url,
+      image
+    });
 
-    db.query(
-      insertSql,
-      [user_id, title, description, url, image],
-      (err, result) => {
-        if (err) {
-          return res.status(500).json({
-            message: "Bookmark save failed"
-          });
-        }
+    res.json({
+      message: "Bookmark saved"
+    });
+  } catch (error) {
+    console.log(error);
 
-        res.json({
-          message: "Bookmark saved"
-        });
-      }
-    );
-  });
+    res.status(500).json({
+      message: "Bookmark save failed"
+    });
+  }
 });
 
 // GET USER BOOKMARKS
-router.get("/:userId", (req, res) => {
-  const userId = req.params.userId;
+router.get("/:userId", async (req, res) => {
+  try {
+    const bookmarks = await Bookmark.find({
+      user_id: req.params.userId
+    });
 
-  const sql = "SELECT * FROM bookmarks WHERE user_id = ?";
+    res.json(bookmarks);
+  } catch (error) {
+    console.log(error);
 
-  db.query(sql, [userId], (err, result) => {
-    if (err) {
-      return res.status(500).json({
-        message: "Error fetching bookmarks"
-      });
-    }
-
-    res.json(result);
-  });
+    res.status(500).json({
+      message: "Error fetching bookmarks"
+    });
+  }
 });
 
 // DELETE BOOKMARK
-router.delete("/:id", (req, res) => {
-  const bookmarkId = req.params.id;
-
-  const sql = "DELETE FROM bookmarks WHERE id = ?";
-
-  db.query(sql, [bookmarkId], (err, result) => {
-    if (err) {
-      return res.status(500).json({
-        message: "Delete failed"
-      });
-    }
+router.delete("/:id", async (req, res) => {
+  try {
+    await Bookmark.findByIdAndDelete(req.params.id);
 
     res.json({
       message: "Bookmark removed"
     });
-  });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      message: "Delete failed"
+    });
+  }
 });
 
 module.exports = router;

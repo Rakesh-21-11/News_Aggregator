@@ -89,7 +89,7 @@ function NewsCard({ article, isBookmarkPage, onRemove, darkMode }) {
 
           {isBookmarkPage ? (
             <button
-              onClick={() => onRemove(article.id)}
+              onClick={() => onRemove(article._id)}
               style={{
                 padding: "10px 16px",
                 backgroundColor: "#dc2626",
